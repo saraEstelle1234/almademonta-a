@@ -55,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Filtros de galería
   const filterBtns = document.querySelectorAll(".filter-btn");
+  const galleryGrid = document.getElementById("galleryGrid");
   const galleryItems = [...document.querySelectorAll(".gallery-item")];
 
   filterBtns.forEach((btn) => {
@@ -67,6 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.setAttribute("aria-selected", "true");
 
       const filter = btn.dataset.filter;
+      galleryGrid?.classList.toggle("filtered", filter !== "all");
       galleryItems.forEach((item) => {
         const match = filter === "all" || item.dataset.cat === filter;
         item.classList.toggle("hidden", !match);
