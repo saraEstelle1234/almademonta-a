@@ -539,10 +539,10 @@
           </div>
         </div>
 
-        <!-- Tarjeta Postal-Calendario con borde dentado de estampilla -->
+        <!-- Tarjeta Postal de Consulta con borde dentado de estampilla -->
         <div class="stamp-wrapper reveal">
           <div class="hand-callout" aria-hidden="true">
-            <span class="handwritten">elegí tus días en la montaña</span>
+            <span class="handwritten">contanos tus fechas estimadas</span>
             <svg viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 4 C14 20, 26 24, 38 28" />
               <path d="M31 29 L39 28 L35 21" />
@@ -553,30 +553,32 @@
             <div class="bg-texture bg-texture-paper" aria-hidden="true"></div>
 
             <div class="stamp-content">
-              <!-- Cabecera estilo postal/calendario (Birch) -->
+              <!-- Cabecera estilo postal -->
               <div class="stamp-header">
                 <div class="stamp-brand">
                   <span class="handwritten stamp-logo">Alma de Montaña</span>
-                  <span class="stamp-sub">POSTAL DE RESERVA · EL DURAZNO</span>
+                  <span class="stamp-sub">POSTAL DE CONSULTA · EL DURAZNO</span>
                 </div>
-                <div class="cal-month-nav">
-                  <button type="button" class="cal-nav-btn" id="calPrev" aria-label="Mes anterior">‹</button>
-                  <span class="cal-month-label" id="calMonthLabel">Diciembre 2026</span>
-                  <button type="button" class="cal-nav-btn" id="calNext" aria-label="Mes siguiente">›</button>
+                <div class="stamp-seal" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4 L10 14 H22 Z" />
+                    <path d="M16 11 L8 22 H24 Z" />
+                    <path d="M16 22 V28" />
+                  </svg>
+                  <span>WHATSAPP</span>
                 </div>
               </div>
 
-              <!-- Grilla calendario editorial interactiva -->
-              <div class="editorial-cal" id="editorialCal" aria-label="Calendario de disponibilidad">
-                <div class="cal-weekdays">
-                  <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
-                </div>
-                <div class="cal-days" id="calDays"></div>
-              </div>
-
-              <div class="cal-selection-bar">
-                <span class="handwritten cal-hint" id="calHint">tocá ingreso y salida en el calendario</span>
-                <button type="button" class="cal-clear" id="calClear">Limpiar fechas</button>
+              <!-- Fechas estimadas (ingreso y salida) -->
+              <div class="form-row">
+                <label>
+                  <span>Fecha de ingreso</span>
+                  <input type="date" id="fCheckin" name="checkin" required />
+                </label>
+                <label>
+                  <span>Fecha de salida</span>
+                  <input type="date" id="fCheckout" name="checkout" required />
+                </label>
               </div>
 
               <!-- Campos breves estilo líneas de postal -->
@@ -596,15 +598,12 @@
                 </label>
               </div>
 
-              <input type="hidden" id="fCheckin" name="checkin" />
-              <input type="hidden" id="fCheckout" name="checkout" />
-
               <label class="form-full">
                 <span>Mensaje o consulta (opcional)</span>
                 <textarea
                   id="fMessage"
                   name="message"
-                  rows="2"
+                  rows="3"
                   placeholder="Contanos si venís en pareja, en familia o tenés alguna consulta..."
                 ></textarea>
               </label>
@@ -613,7 +612,7 @@
                 Enviar consulta por WhatsApp
               </button>
               <p class="form-note">
-                Se abrirá WhatsApp con tu postal de consulta al 0351 258-0044.
+                Te abre WhatsApp con el mensaje listo para consultar disponibilidad al 0351 258-0044.
               </p>
             </div>
           </form>

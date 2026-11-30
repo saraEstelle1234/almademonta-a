@@ -128,122 +128,34 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ========================================================================
-  // CALENDARIO POSTAL INTERACTIVO (ingreso / salida sincronizado con WhatsApp)
+  // SELECTOR SIMPLE DE FECHAS + ENVÍO DIRECTO POR WHATSAPP (0351 258-0044)
   // ========================================================================
-  const calDaysEl = document.getElementById("calDays");
-  const calMonthLabel = document.getElementById("calMonthLabel");
-  const calPrev = document.getElementById("calPrev");
-  const calNext = document.getElementById("calNext");
-  const calHint = document.getElementById("calHint");
-  const calClear = document.getElementById("calClear");
   const fCheckin = document.getElementById("fCheckin");
   const fCheckout = document.getElementById("fCheckout");
 
-  const MONTHS = [
-    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-  ];
+  const today = new Date();
+  const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 
-  if (calDaysEl && calMonthLabel) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    let viewYear = today.getFullYear();
-    let viewMonth = today.getMonth();
-    let startDate = null;
-    let endDate = null;
-
-    const fmtIso = (d) =>
-      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const fmtHuman = (d) =>
-      `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
-
-    const syncInputs = () => {
-      if (fCheckin) fCheckin.value = startDate ? fmtHuman(startDate) + " " + startDate.getFullYear() : "";
-      if (fCheckout) fCheckout.value = endDate ? fmtHuman(endDate) + " " + endDate.getFullYear() : "";
-      if (calHint) {
-        if (startDate && endDate) {
-          calHint.textContent = `${fmtHuman(startDate)} → ${fmtHuman(endDate)}`;
-        } else if (startDate) {
-          calHint.textContent = `Ingreso: ${fmtHuman(startDate)} · elegí salida`;
-        } else {
-          calHint.textContent = "tocá ingreso y salida en el calendario";
+  if (fCheckin) {
+    fCheckin.min = todayIso;
+    fCheckin.addEventListener("change", () => {
+      if (fCheckout) {
+        fCheckout.min = fCheckin.value || todayIso;
+        if (fCheckout.value && fCheckout.value < fCheckin.value) {
+          fCheckout.value = "";
         }
       }
-    };
-
-    const renderCal = () => {
-      calMonthLabel.textContent = `${MONTHS[viewMonth]} ${viewYear}`;
-      calDaysEl.innerHTML = "";
-
-      const firstDay = new Date(viewYear, viewMonth, 1);
-      // Lunes = 0 ... Domingo = 6
-      const startOffset = (firstDay.getDay() + 6) % 7;
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-
-      for (let i = 0; i < startOffset; i++) {
-        const empty = document.createElement("button");
-        empty.type = "button";
-        empty.className = "cal-day empty";
-        empty.disabled = true;
-        calDaysEl.appendChild(empty);
-      }
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const d = new Date(viewYear, viewMonth, day);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "cal-day";
-        btn.innerHTML = `<span>${day}</span>`;
-        btn.dataset.date = fmtIso(d);
-
-        if (d < today) {
-          btn.disabled = true;
-        } else {
-          const isStart = startDate && d.getTime() === startDate.getTime();
-          const isEnd = endDate && d.getTime() === endDate.getTime();
-          const inRange = startDate && endDate && d > startDate && d < endDate;
-          if (isStart || isEnd) btn.classList.add("selected");
-          if (inRange) btn.classList.add("in-range");
-
-          btn.addEventListener("click", () => {
-            if (!startDate || (startDate && endDate)) {
-              startDate = d;
-              endDate = null;
-            } else if (d < startDate) {
-              startDate = d;
-            } else if (d.getTime() === startDate.getTime()) {
-              endDate = null;
-            } else {
-              endDate = d;
-            }
-            syncInputs();
-            renderCal();
-          });
-        }
-        calDaysEl.appendChild(btn);
-      }
-    };
-
-    calPrev?.addEventListener("click", () => {
-      viewMonth--;
-      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-      renderCal();
     });
-    calNext?.addEventListener("click", () => {
-      viewMonth++;
-      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-      renderCal();
-    });
-    calClear?.addEventListener("click", () => {
-      startDate = null;
-      endDate = null;
-      syncInputs();
-      renderCal();
-    });
-
-    renderCal();
-    syncInputs();
   }
+  if (fCheckout) {
+    fCheckout.min = todayIso;
+  }
+
+  const fmtDateAr = (iso) => {
+    if (!iso) return "";
+    const [y, m, d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  };
 
   // Formulario -> abre WhatsApp con mensaje prearmado al 0351 258-0044
   const bookingForm = document.getElementById("bookingForm");
@@ -252,16 +164,20 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       const name = document.getElementById("fName")?.value.trim() || "";
       const guests = document.getElementById("fGuests")?.value || "";
-      const checkin = document.getElementById("fCheckin")?.value || "";
-      const checkout = document.getElementById("fCheckout")?.value || "";
+      const checkin = fmtDateAr(fCheckin?.value || "");
+      const checkout = fmtDateAr(fCheckout?.value || "");
       const message = document.getElementById("fMessage")?.value.trim() || "";
 
       const lines = [
         `Hola! Soy ${name}. Quisiera consultar disponibilidad en Cabañas Alma de Montaña.`,
         `• Huéspedes: ${guests}`,
       ];
-      if (checkin) lines.push(`• Ingreso: ${checkin}`);
-      if (checkout) lines.push(`• Salida: ${checkout}`);
+      if (checkin && checkout) {
+        lines.push(`• Fechas: del ${checkin} al ${checkout}`);
+      } else {
+        if (checkin) lines.push(`• Ingreso: ${checkin}`);
+        if (checkout) lines.push(`• Salida: ${checkout}`);
+      }
       if (message) lines.push(`• Consulta: ${message}`);
 
       const url = `https://wa.me/5493512580044?text=${encodeURIComponent(lines.join("\n"))}`;
